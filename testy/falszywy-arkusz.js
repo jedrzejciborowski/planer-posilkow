@@ -6,7 +6,7 @@ module.exports = function (dane) {
   const ark = (n, w) => {
     const s = S[n] = { n, w, max: Math.max(1000, w.length), zapisy: 0,
       getLastRow() { let i = s.w.length; while (i && !s.w[i - 1].some((x) => x !== '' && x !== undefined)) i--; return i; },
-      getMaxRows: () => s.max, insertRowAfter() { s.max++; }, insertRowsAfter(a, b) { s.max += b; }, setFrozenRows() {},
+      getMaxRows: () => s.max, getMaxColumns: () => 26, insertColumnsAfter() {}, insertRowAfter() { s.max++; }, insertRowsAfter(a, b) { s.max += b; }, setFrozenRows() {},
       getRange(r, c, nr = 1, nc = 1) {
         if (!(r >= 1 && c >= 1 && nr >= 1 && nc >= 1) || r + nr - 1 > s.max) throw new Error('zły zakres ' + n + ' ' + [r, c, nr, nc]);
         const g = { r, c, nr, nc,
