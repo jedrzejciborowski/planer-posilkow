@@ -150,16 +150,19 @@ function kandydaci(d, m) {
     return { r: r, juz: uzyte[r.n], rat: rat, waga: (uzyte[r.n] ? 1000 : 0) + (rat ? -30 : 0) + b.brak * 10 + b.niewiem * 3 - Math.min(r.razy, 12) * 0.5 - (r.ostatnio ? Math.min(roznicaDni(r.ostatnio, dzis()), 30) * 0.1 : 1) };
   }).sort(function (x, y) { return x.waga - y.waga || x.r.n.localeCompare(y.r.n, 'pl'); });
 }
+// Posiłek, z którego są porcje: on sam albo ten, przy którym były gotowane
+function zrodlo(k) { var w = D.st.plan[k]; return w && w.p ? w.z || k : ''; }
+function wybraneNa(k) { var z = zrodlo(k); return z ? porcjeZ(D.st, z).map(dzienZ) : U.na; }
 E.planuj = function (t) {
-  var x = (t[1] || dzis() + '/o').split('/'), d = x[0], m = x[1], krok = x[2] === 'krok', dni = tydzien(d), nr = dni.indexOf(d), w = D.st.plan[klucz(d, m)];
-  var na = [1, 2, 3, 4, 5, 6].map(function (i) { return dzienPlus(d, i); }), max = U.na.length ? Math.max.apply(null, U.na.map(function (y) { return roznicaDni(d, y); })) : 0;
+  var x = (t[1] || dzis() + '/o').split('/'), d = x[0], m = x[1], krok = x[2] === 'krok', dni = tydzien(d), nr = dni.indexOf(d), w = D.st.plan[klucz(d, m)], zr = zrodlo(klucz(d, m)), wyb = wybraneNa(klucz(d, m));
+  var na = [1, 2, 3, 4, 5, 6].map(function (i) { return dzienPlus(d, i); }), max = wyb.length ? Math.max.apply(null, wyb.map(function (y) { return roznicaDni(zr ? dzienZ(zr) : d, y); })) : 0;
   var h = gora(duza(dz(d)), '', '') + (krok ? '<p class="sz" style="margin-top:-12px;padding-left:56px">Dzień ' + (nr + 1) + ' z 7</p>' + dniPasek(dni, 'krokdzien', d, true) : '');
   h += '<section class="cieplo" style="padding:10px;display:grid;gap:8px;grid-template-columns:repeat(' + posilki().length + ',minmax(0,1fr))">' + posilki().map(function (y) {
     var v = D.st.plan[klucz(d, y)];
     return '<button class="tyg" style="display:flex;flex-direction:column;gap:5px;background:#fff6f0;padding:6px;border:2px solid ' + (y === m ? 'var(--sliwka)' : 'transparent') + '" aria-pressed="' + (y === m) + '"' + a('krokposilek', y) + '><b class="c-' + y + '" style="font-weight:600">' + MP[y][0] + '</b>' + (v && v.p ? foto(v.p) : '<span class="pu" style="display:block"></span>') + '<span style="height:30px;overflow:hidden">' + (v ? (v.z ? 'Gotowe ' + ZD[dt(dzienZ(v.z))] : e(v.p) || 'Wolne') : 'Wybierz') + '</span></button>';
   }).join('') + '</section>';
   h += '<div class="rz"><h2 style="flex:1;font-size:19px">Co na ' + MP[m][1] + '?</h2>' + (w ? '<button class="lk"' + a('wyczysc', klucz(d, m)) + '>Wyczyść</button>' : '') + '<button class="j b"' + a('wybierz', '') + '>Nic</button></div>';
-  h += '<section class="zolta" style="padding:10px"><div class="rz" style="padding:0 6px 8px"><b style="flex:1">Gotuję też na:</b><span style="font-size:14px">' + (!U.na.length ? 'tylko ten dzień' : max > 3 ? 'później niż 3 dni: zamroź' : 'porcji razy ' + (U.na.length + 1)) + '</span></div>' + dniPasek(na, 'na', U.na) + '</section>';
+  h += '<section class="zolta" style="padding:10px"><div class="rz" style="padding:0 6px 8px"><b style="flex:1">' + (w && w.z ? 'Gotowane ' + (dzienZ(w.z) === d ? 'wcześniej' : (dt(dzienZ(w.z)) === 2 ? 'we ' : 'w ') + NAD[dt(dzienZ(w.z))]) + ', też na:' : 'Gotuję też na:') + '</b><span style="font-size:14px">' + (!wyb.length ? 'tylko ten dzień' : max > 3 ? 'później niż 3 dni: zamroź' : 'porcji razy ' + (wyb.length + 1)) + '</span></div>' + dniPasek(na, 'na', wyb) + '</section>';
   h += kandydaci(d, m).map(function (c) {
     var r = c.r;
     return '<button class="danie rz' + on(w && w.p === r.n) + '"' + a('wybierz', r.n) + '>' + foto(r.n) + '<span class="t"><b>' + e(r.n) + '</b><span class="zl">' + (c.juz ? '<span class="zn q">Już jest: ' + KR[dt(c.juz)] + '</span>' : c.rat ? '<span class="zn d">Ratuje: ' + e(r.ratuje.toLowerCase()) + '</span>' : znak(r.n)) + '<small>' + r.czas + ' min' + (kiedyOst(r) ? ', ' + kiedyOst(r) : '') + '</small></span></span></button>';
@@ -316,11 +319,26 @@ var A = {
   },
   krokdzien: function (v) { var pp = posilki(), m = pp.filter(function (x) { return !D.st.plan[klucz(v, x)]; })[0] || pp[0]; podmien(v, m, true); },
   krokposilek: function (v) { var x = trasa()[1].split('/'); podmien(x[0], v, x[2] === 'krok'); },
-  na: function (v) { przelaczL(U.na, v); rysuj(); },
+  // Przed wyborem dania dni tylko się zaznaczają. Gdy danie już jest w planie, zmiana zapisuje się od razu.
+  na: function (v) {
+    var x = trasa()[1].split('/'), z = zrodlo(klucz(x[0], x[1]));
+    if (!z) { przelaczL(U.na, v); rysuj(); return; }
+    var w = D.st.plan[z], r = przepis(D.st, w.p), k = klucz(v, posilekZ(z)), q = D.st.plan[k];
+    if (q && q.z === z) {
+      if (q.ok) { dymek('Ta porcja jest już zjedzona. Najpierw cofnij „Zrobione”.'); return; }
+      rob({ t: 'reszta', k: z, d: v, ok: false }); dymek('Zapisane. Na ' + NAD[dt(v)] + ' już nie gotujecie.'); return;
+    }
+    if (r && r.dni && roznicaDni(dzienZ(z), v) > r.dni) { dymek(w.p + ' wytrzyma w lodówce ' + lm(r.dni, 'dzień', 'dni', 'dni') + '. Na ' + NAD[dt(v)] + ' nie wpisuję.'); return; }
+    if (q && q.ok) { dymek('Na ' + NAD[dt(v)] + ' jest już zrobiony posiłek, zostawiam go.'); return; }
+    var ops = [{ t: 'reszta', k: z, d: v, ok: true }];
+    if (q) ops.unshift({ t: 'plan', k: k, p: null });
+    rob.apply(null, ops); dymek('Zapisane: ' + w.p + ' też na ' + NAD[dt(v)] + (q && q.p ? ', zamiast: ' + q.p : '') + '.');
+  },
   wybierz: function (v) {
     var x = trasa()[1].split('/'), d = x[0], m = x[1], r = v ? przepis(D.st, v) : null, st = D.st.plan[klucz(d, m)];
     if (st && st.ok) { dymek('Ten posiłek jest już odhaczony. Najpierw cofnij „Zrobione”.'); return; }
-    var na = v ? U.na.slice().sort() : [], za = r && r.dni ? na.filter(function (y) { return roznicaDni(d, y) > r.dni; }) : [];
+    if (v && st && st.p === v) { if (x[2] === 'krok') { var nn = nastepny(d, m); if (nn) podmien(nn[0], nn[1], true); else idz('zakupy'); } else wroc('dzien/' + d); return; }
+    var na = !v || (st && st.z) ? [] : (st && st.p ? wybraneNa(klucz(d, m)) : U.na).slice().sort(), za = r && r.dni ? na.filter(function (y) { return roznicaDni(d, y) > r.dni; }) : [];
     na = na.filter(function (y) { return za.indexOf(y) < 0; });
     var zaj = na.filter(function (y) { var q = D.st.plan[klucz(y, m)]; return q && q.ok; });
     rob({ t: 'plan', k: klucz(d, m), p: v, na: na });
