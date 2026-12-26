@@ -119,3 +119,16 @@ textarea.pole{height:130px;border-radius:20px;padding:14px 16px;resize:none}
 #dymek.on{opacity:1;transform:none}
 .siec{font-size:13px;font-weight:600;border-radius:12px;padding:4px 10px;background:#ffecc2;color:#7c4a05;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){#dymek{transition:none}}
+#dymek.on:has(button){display:flex;align-items:center;gap:12px}
+#dymek span{flex:1}
+#dymek button{pointer-events:auto;min-height:44px;margin:-8px -8px -8px 0;padding:0 14px;border-radius:16px;background:rgba(255,255,255,.16);font-weight:700}
+.pan:focus{outline:none}
+.niska.pole{height:88px;margin-top:10px}
+.zajete{display:block;text-align:center;margin-top:4px;line-height:1.2}
+.wybor.on b{color:inherit;text-decoration:none;font-weight:600}
+.uwaga{background:#ffecc2;color:#7c4a05;border-radius:18px;padding:12px 14px;margin-bottom:12px;font-size:15px}
+.ed label,.ed .pod2{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--szary)}
+.ed .pole{color:var(--tekst)}
+.ed .dwa{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sklad{border-top:1px solid #f3e9e3;padding:12px 0;display:grid;gap:8px;grid-template-columns:minmax(0,1fr) 44px}
+.sklad .wiersz{grid-column:1/-1;display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:8px}

@@ -1,0 +1,20 @@
+name: Testy
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  testy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Czy Kod.gs i sw.js są zbudowane z aktualnych plików
+        run: |
+          sh zbuduj.sh
+          git diff --exit-code || (echo "Uruchom sh zbuduj.sh i dołącz zmiany" && exit 1)
+      - run: node testy/logika.test.js
+      - run: node testy/poprawki.test.js
+      - run: npm install --no-save --no-package-lock playwright && npx playwright install --with-deps chromium
+      - run: node testy/ekrany.test.js
