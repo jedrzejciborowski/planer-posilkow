@@ -132,3 +132,17 @@ textarea.pole{height:130px;border-radius:20px;padding:14px 16px;resize:none}
 .ed .dwa{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sklad{border-top:1px solid #f3e9e3;padding:12px 0;display:grid;gap:8px;grid-template-columns:minmax(0,1fr) 44px}
 .sklad .wiersz{grid-column:1/-1;display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:8px}
+@media (prefers-reduced-motion:no-preference){
+.wjazd{animation:pojaw .2s ease-out}
+.wjazd .pan{animation:wjedz .28s cubic-bezier(.2,.8,.2,1)}
+.swiezo>.kw{animation:odbij .28s ease-out}
+.swiezo b{animation:zgas .28s ease-out}
+.w-przod .dni~section{animation:zprawej .22s ease-out}
+.w-tyl .dni~section{animation:zlewej .22s ease-out}
+}
+@keyframes pojaw{from{opacity:0}}
+@keyframes wjedz{from{transform:translateY(100%)}}
+@keyframes odbij{from{transform:scale(.6)}60%{transform:scale(1.15)}}
+@keyframes zgas{from{color:var(--tekst)}}
+@keyframes zprawej{from{opacity:0;transform:translateX(14px)}}
+@keyframes zlewej{from{opacity:0;transform:translateX(-14px)}}

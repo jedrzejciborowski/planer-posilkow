@@ -1,6 +1,6 @@
 // Aplikacja otwiera się bez zasięgu. Jej pliki pobieramy w komplecie przy nowej wersji i podajemy z pamięci
 // telefonu, żeby nigdy nie wymieszały się stare z nowymi. Numer wersji wpisuje zbuduj.sh.
-const PAMIEC = 'planer-3d6f9a64af';
+const PAMIEC = 'planer-8541dd4ab5';
 const ZDJECIA = 'planer-zdjecia';
 const APLIKACJA = [
   './',

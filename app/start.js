@@ -13,13 +13,34 @@ function znakPola(f) {
 }
 var przedPanelem = '',
   ktoryPanel = '';
+// Ekran rysuje się od nowa także po synchronizacji, więc ruch dostaje tylko to, co naprawdę się zmieniło
+var ostatniDzien = '';
+function odhaczone(ap) {
+  var w = {};
+  ap.querySelectorAll('.poz[data-a="mam"]').forEach(function (x) {
+    w[x.dataset.v] = x.classList.contains('on');
+  });
+  return w;
+}
+function ozyw(ap, pn, byly, nowyPanel) {
+  ap.querySelectorAll('.poz.on[data-a="mam"]').forEach(function (x) {
+    if (byly[x.dataset.v] === false) x.classList.add('swiezo');
+  });
+  if (nowyPanel) pn.firstElementChild.classList.add('wjazd');
+  var t = D.st ? trasa() : ['-'],
+    d = t[0] === '' || t[0] === 'dzien' ? (/^\d{4}/.test(t[1] || '') ? t[1] : dzis()) : '';
+  ap.classList.remove('w-przod', 'w-tyl');
+  if (d && ostatniDzien && d !== ostatniDzien) ap.classList.add(d > ostatniDzien ? 'w-przod' : 'w-tyl');
+  ostatniDzien = d;
+}
 function rysuj() {
   var ap = document.getElementById('app'),
     pn = document.getElementById('panel'),
     f = document.activeElement,
     pole = znakPola(f),
     s = null,
-    pola = {};
+    pola = {},
+    byly = odhaczone(ap);
   podreczne = {};
   try {
     s = [f.selectionStart, f.selectionEnd];
@@ -48,6 +69,7 @@ function rysuj() {
         '</section></div>'
       : '';
   }
+  ozyw(ap, pn, byly, nowy && !ktoryPanel);
   Object.keys(pola).forEach(function (x) {
     var w = document.getElementById(x);
     if (w) w.value = pola[x];

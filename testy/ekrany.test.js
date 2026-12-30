@@ -102,6 +102,15 @@ t('bez zasięgu aplikacja się otwiera, a zmiany dochodzą później', async (u)
   const p = await telefon(u, 'allow'); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForFunction(() => navigator.serviceWorker.controller); await p.context().setOffline(true); await p.reload(); await p.waitForSelector('.nav');
   await p.zaplanuj(D, 's', 'Owsianka'); await p.waitForSelector('text=Bez zasięgu'); A.equal(await p.evaluate(() => D.ops.length), 1); await p.context().setOffline(false); await p.wyslane(); A.equal((await p.stan()).plan[D + '|s'].p, 'Owsianka');
 });
+t('ruch tylko przy prawdziwej zmianie, nie po synchronizacji', async (u) => {
+  const p = await telefon(u), ruch = () => p.evaluate(() => { rysuj(); return document.getAnimations().filter((x) => x.animationName).length; });
+  const po = (f) => p.evaluate((k) => { eval(k); return document.getAnimations().map((x) => x.animationName).filter(Boolean).sort(); }, f);
+  await p.zaplanuj(D, 's', 'Owsianka'); await p.idz('dzien/' + D); A.equal(await ruch(), 0);
+  A((await po(`A.dzien('${D1}')`)).includes('zprawej')); A.equal(await ruch(), 0); A((await po(`A.dzien('${D}')`)).includes('zlewej'));
+  await p.idz('zakupy'); A.equal(await ruch(), 0); A.deepEqual(await po("A.mam('Mleko')"), ['odbij', 'zgas']); A.equal(await ruch(), 0); A.deepEqual(await po("A.mam('Mleko')"), []);
+  await po("A.mam('Mleko')"); A.deepEqual(await po('A.koniec()'), ['pojaw', 'wjedz']); A.equal(await ruch(), 0); await p.click('.pan [data-a="zamknij"]');
+  await p.emulateMedia({ reducedMotion: 'reduce' }); A.deepEqual(await po('A.koniec()'), []);
+});
 (async () => {
   b = await chromium.launch(); let zle = 0;
   const kolej = testy.map((x, i) => [...x, i]);
